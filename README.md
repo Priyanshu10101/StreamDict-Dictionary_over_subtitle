@@ -1,6 +1,6 @@
-# Hotstar Dictionary
+# StreamDict — Streaming Dictionary
 
-A Chrome Extension (Manifest V3) that lets you click subtitle words on **JioHotstar** and instantly see English definitions. Build your vocabulary while watching!
+A Chrome Extension (Manifest V3) that lets you click subtitle words on **Hotstar**, **Netflix**, and **Prime Video** to instantly see English definitions. Build your vocabulary while streaming!
 
 ---
 
@@ -8,12 +8,15 @@ A Chrome Extension (Manifest V3) that lets you click subtitle words on **JioHots
 
 | Feature | Description |
 |---------|-------------|
+| **Multi‑platform** | Works on **Hotstar**, **Netflix**, and **Prime Video** |
 | **Click‑to‑define** | Click any subtitle word to see its English definition |
-| **Smart overlay** | Non‑intrusive overlay on top of Shaka Player subtitles — original DOM is never modified |
+| **Smart overlay** | Non‑intrusive overlay on top of native subtitles — original DOM is never modified |
 | **Rich tooltips** | Shows word, phonetic, part of speech, definition, and example sentence |
-| **Save vocabulary** | Save words to your personal word list for later review |
+| **Save vocabulary** | Auto‑saves clicked words to your personal word list |
+| **Anki sync** | Automatic sync to Anki for spaced repetition study |
+| **Subtitle settings** | Per‑platform font size, color, and background customization |
 | **Popup dashboard** | Search, browse, and manage your saved words |
-| **SPA‑aware** | Handles JioHotstar's single‑page navigation and auto‑reattaches observers |
+| **SPA‑aware** | Handles single‑page navigation and auto‑reattaches observers |
 | **Fullscreen support** | Works in both windowed and fullscreen video modes |
 | **Offline‑friendly** | Definitions are cached locally for 24 hours |
 
@@ -22,13 +25,13 @@ A Chrome Extension (Manifest V3) that lets you click subtitle words on **JioHots
 ## 📁 Folder Structure
 
 ```
-hotstar-dictionary/
+streamdict/
 ├── manifest.json       # Extension manifest (MV3)
-├── background.js       # Service worker — install, badge, messages
+├── background.js       # Service worker — install, Anki sync, messages
 ├── content.js          # Content script — subtitle overlay + dictionary lookup
-├── content.css         # Styles for overlay and tooltip
-├── popup.html          # Popup page markup
-├── popup.js            # Popup logic — saved words UI
+├── content.css         # Styles for overlay, tooltip, and subtitle hiding
+├── popup.html          # Popup page markup (words + settings)
+├── popup.js            # Popup logic — saved words UI + settings panel
 ├── popup.css           # Popup styles — dark premium theme
 ├── icons/
 │   ├── icon16.png      # Toolbar icon (16×16)
@@ -44,9 +47,8 @@ hotstar-dictionary/
 ### 1. Clone / Download
 
 ```bash
-# Clone the repository (or download the ZIP)
 git clone <repo-url>
-cd hotstar-dictionary
+cd streamdict
 ```
 
 ### 2. Load in Chrome
@@ -54,26 +56,30 @@ cd hotstar-dictionary
 1. Open **Chrome** and navigate to `chrome://extensions/`
 2. Enable **Developer mode** (toggle in the top‑right corner)
 3. Click **"Load unpacked"**
-4. Select the `hotstar-dictionary` folder
+4. Select the `streamdict` folder
 5. The extension icon will appear in your toolbar 🎉
 
 ### 3. Use It
 
-1. Go to [jiohotstar.com](https://www.jiohotstar.com) and play any video with subtitles
-2. Enable subtitles in the video player (they're rendered by Shaka Player)
+1. Go to any supported platform:
+   - [jiohotstar.com](https://www.jiohotstar.com)
+   - [netflix.com](https://www.netflix.com)
+   - [primevideo.com](https://www.primevideo.com)
+2. Play any video with subtitles enabled
 3. **Click any subtitle word** — a tooltip will appear with the definition
-4. Click **"Save Word"** to add it to your vocabulary list
-6. Click the **extension icon** in the toolbar to view, search, and manage saved words
+4. Words are **auto‑saved** to your vocabulary list
+5. Click the **extension icon** in the toolbar to view, search, and manage saved words
+6. Use the **⚙️ gear icon** in the popup to customize subtitle appearance per platform
 
 ---
 
 ## 🧠 Anki Integration
 
-Hotstar Dictionary features **automatic, seamless syncing** to Anki so you can review your vocabulary on any device.
+StreamDict features **automatic, seamless syncing** to Anki so you can review your vocabulary on any device.
 
 ### 1. Set Up Anki Desktop
 1. Download and install [Anki Desktop](https://apps.ankiweb.net/).
-2. Keep Anki running in the background while you browse. (Tip: Set Anki to launch automatically when your computer starts).
+2. Keep Anki running in the background while you browse.
 
 ### 2. Install AnkiConnect
 AnkiConnect is a plugin that allows the extension to communicate with Anki.
@@ -85,14 +91,31 @@ AnkiConnect is a plugin that allows the extension to communicate with Anki.
 ### 3. Syncing Your Words
 - Whenever you save a word, it is marked as **pending**.
 - Every 5 minutes, the extension will automatically attempt to sync all pending words to Anki in the background.
-- Words are saved into a deck named **Hotstar Vocabulary**.
+- Words are saved into a deck named **StreamDict Vocabulary** with the tag `streamdict`.
+- Duplicate words are detected automatically — no duplicate Anki cards are created.
 - You can manually force a sync by clicking **"Sync with Anki"** in the extension popup.
 
 ### 4. Syncing to Mobile (AnkiDroid / iOS)
 1. Create a free account at [AnkiWeb](https://ankiweb.net/account/register).
-2. In Anki Desktop, click the **Sync** button at the top to log in with your AnkiWeb account.
+2. In Anki Desktop, click the **Sync** button to log in with your AnkiWeb account.
 3. On your phone, install **AnkiDroid** (Android) or **AnkiMobile** (iOS).
-4. Log into AnkiWeb on your phone and tap Sync. Your Hotstar vocabulary is now ready to study on the go!
+4. Log into AnkiWeb on your phone and tap Sync. Your vocabulary is now ready to study on the go!
+
+---
+
+## ⚙️ Subtitle Settings
+
+The extension popup includes a **per‑platform settings panel** (click the ⚙️ gear icon):
+
+| Setting | Description |
+|---------|-------------|
+| **Font Size** | Slider from 12px to 48px |
+| **Font Color** | Color picker for subtitle text |
+| **Background** | Color picker + opacity slider for subtitle background |
+| **Preview** | Live preview of your settings |
+| **Reset** | Reset to platform default with one click |
+
+Settings are saved independently for each platform and apply **live** — no page reload needed.
 
 ---
 
@@ -100,14 +123,15 @@ AnkiConnect is a plugin that allows the extension to communicate with Anki.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                      JioHotstar Page                            │
+│              Streaming Platform Page                            │
+│          (Hotstar / Netflix / Prime Video)                      │
 │                                                                 │
 │  ┌───────────────────────────────────┐                          │
-│  │        Shaka Video Player         │                          │
+│  │          Video Player             │                          │
 │  │                                   │                          │
 │  │  ┌─────────────────────────────┐  │                          │
-│  │  │  .shaka-text-container      │  │  ◄── Original subtitles │
-│  │  │  (untouched)                │  │      (never modified)    │
+│  │  │  Native subtitle container  │  │  ◄── Hidden by CSS      │
+│  │  │  (measured, never shown)    │  │      (opacity:0)         │
 │  │  └─────────────────────────────┘  │                          │
 │  │  ┌─────────────────────────────┐  │                          │
 │  │  │  #hd-subtitle-overlay       │  │  ◄── Our clickable      │
@@ -127,29 +151,41 @@ AnkiConnect is a plugin that allows the extension to communicate with Anki.
          ▼                        ▼
 ┌─────────────────┐    ┌──────────────────────────┐
 │  Saved Words    │    │  dictionaryapi.dev        │
-│  (persistent)   │    │  (free, no key required)  │
-└─────────────────┘    └──────────────────────────┘
+│  + Settings     │    │  (free, no key required)  │
+│  (persistent)   │    └──────────────────────────┘
+└─────────────────┘
          ▲
          │
 ┌─────────────────────────────────────────┐
 │  popup.html / popup.js / popup.css      │
-│  (vocabulary dashboard)                 │
+│  (vocabulary dashboard + settings)      │
+└─────────────────────────────────────────┘
+         │
+         ▼
+┌─────────────────────────────────────────┐
+│  background.js (service worker)         │
+│  (Anki sync via AnkiConnect)            │
 └─────────────────────────────────────────┘
 ```
 
 ### Key Design Decisions
 
-1. **Non‑destructive overlay** — The original Shaka Player subtitle DOM is never touched. A separate `<div>` is positioned on top using `position: fixed` and `getBoundingClientRect()`, with text mirrored as clickable `<span>` elements.
+1. **Non‑destructive overlay** — Native subtitle DOM is never touched. A separate `<div>` is positioned on top using `position: fixed` and `getBoundingClientRect()`, with text mirrored as clickable `<span>` elements.
 
-2. **Dual MutationObserver pattern** — One observer watches `document.body` for the subtitle container to appear (Shaka initialises lazily). A second observer watches text mutations *inside* the container to keep the overlay in sync.
+2. **Platform‑specific subtitle hiding** — Each platform uses different strategies:
+   - **Hotstar**: CSS hiding with measure‑mode toggling (Shaka Player)
+   - **Netflix**: Always‑on CSS hiding (`opacity:0`) — subtitles are measured while hidden to prevent GPU compositor ghosting
+   - **Prime Video**: Same as Netflix, plus CSS zoom compensation for accurate positioning
 
-3. **SPA navigation handling** — JioHotstar is a React SPA. Navigation is detected via three methods: History API monkey‑patching (`pushState` / `replaceState`), `popstate` / `hashchange` events, and a 1‑second URL polling fallback.
+3. **Dual MutationObserver pattern** — One observer watches `document.body` for the subtitle container to appear. A second observer watches text mutations *inside* the container to keep the overlay in sync.
 
-4. **Fullscreen re‑parenting** — In fullscreen mode, elements outside the fullscreen element are hidden. The overlay and tooltip are re‑parented to the fullscreen element on `fullscreenchange`.
+4. **SPA navigation handling** — Detected via History API monkey‑patching (`pushState` / `replaceState`), `popstate` / `hashchange` events, and a 1‑second URL polling fallback.
 
-5. **API caching & deduplication** — Dictionary responses are cached in a `Map` with 24‑hour TTL. Concurrent clicks on the same word re‑use the in‑flight `Promise` instead of firing duplicate requests.
+5. **Fullscreen re‑parenting** — The overlay and tooltip are re‑parented to the fullscreen element on `fullscreenchange`.
 
-6. **Request‑animation‑frame debouncing** — Subtitle mutations can fire rapidly. Updates are debounced via `requestAnimationFrame` to batch DOM reads/writes efficiently.
+6. **CSS zoom compensation** — Prime Video uses CSS `zoom` on ancestor elements. The extension auto‑detects zoom by comparing inline vs computed font‑size and adjusts overlay coordinates accordingly.
+
+7. **API caching & deduplication** — Dictionary responses are cached with 24‑hour TTL. Concurrent clicks on the same word re‑use the in‑flight `Promise`.
 
 ---
 
@@ -160,9 +196,11 @@ AnkiConnect is a plugin that allows the extension to communicate with Anki.
 | Manifest version | V3 |
 | Language | Vanilla JavaScript (no frameworks, no build tools) |
 | Dictionary API | [dictionaryapi.dev](https://dictionaryapi.dev/) — free, no API key |
+| Anki sync | [AnkiConnect](https://foosoft.net/projects/anki-connect/) on `127.0.0.1:8765` |
 | Storage | `chrome.storage.local` |
 | Styling | Scoped CSS with `#hd-` / `.hd-` prefixes |
-| Permissions | `storage`, `activeTab`, host access to JioHotstar + API |
+| Platforms | Hotstar, Netflix, Prime Video |
+| Permissions | `storage`, `activeTab`, `alarms`, `notifications` |
 
 ---
 
@@ -173,6 +211,8 @@ The popup features a premium dark UI:
 - **Glassmorphism** word cards with hover effects
 - **Animated** card entrance and deletion
 - **Search** across words and definitions
+- **Sync dashboard** with total/synced/pending/failed counters
+- **Settings panel** with per‑platform subtitle customization
 - **Live sync** — words saved while watching appear instantly in the popup
 
 ---
