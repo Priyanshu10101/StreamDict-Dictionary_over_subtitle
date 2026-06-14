@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "StreamDict",
+  "version": "1.1.0",
+  "description": "Click subtitle words on Hotstar, Netflix & Prime Video to see definitions. Build your vocabulary while streaming!",
+
+  "permissions": [
+    "storage",
+    "activeTab",
+    "alarms",
+    "notifications"
+  ],
+
+  "host_permissions": [
+    "https://www.jiohotstar.com/*",
+    "https://www.hotstar.com/*",
+    "https://www.netflix.com/*",
+    "https://www.primevideo.com/*",
+    "https://api.dictionaryapi.dev/*",
+    "http://127.0.0.1:8765/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.jiohotstar.com/*",
+        "https://www.hotstar.com/*",
+        "https://www.netflix.com/*",
+        "https://www.primevideo.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "StreamDict",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=400" />
+  <title>StreamDict</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-container">
+
+    <!-- ─── Header ─────────────────────────────────────────── -->
+    <header class="popup-header">
+      <div class="header-top">
+        <div class="header-brand">
+          <span class="brand-icon">📖</span>
+          <h1>StreamDict</h1>
+        </div>
+        <div class="header-actions">
+          <span class="word-count" id="wordCount">0 words</span>
+          <button class="settings-toggle-btn" id="settingsToggleBtn" title="Subtitle Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="header-tagline">Your streaming vocabulary builder</p>
+      
+      <!-- ─── Sync Dashboard ──────────────────────────────────── -->
+      <div class="sync-dashboard">
+        <div class="stat-box">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value stat-synced" id="statSynced">0</span>
+          <span class="stat-label">Synced</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value stat-pending" id="statPending">0</span>
+          <span class="stat-label">Pending</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value stat-failed" id="statFailed">0</span>
+          <span class="stat-label">Failed</span>
+        </div>
+      </div>
+      
+      <div class="sync-controls">
+        <button id="loadSeedBtn" class="sync-btn" style="background: rgba(16, 185, 129, 0.2); color: #10b981; border-color: #10b981; margin-right: 10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Load Recommended Decks
+        </button>
+        <button id="syncNowBtn" class="sync-btn primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.92-10.26l5.58 2.69"/></svg>
+          Sync with Anki
+        </button>
+      </div>
+    </header>
+
+    <!-- ─── Settings Panel ──────────────────────────────────── -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-header">
+        <h2>⚙️ Subtitle Settings</h2>
+        <button class="settings-close-btn" id="settingsCloseBtn" title="Close settings">✕</button>
+      </div>
+
+      <!-- Platform Tabs -->
+      <div class="platform-tabs">
+        <button class="platform-tab active" data-platform="hotstar">Hotstar</button>
+        <button class="platform-tab" data-platform="netflix">Netflix</button>
+        <button class="platform-tab" data-platform="primevideo">Prime Video</button>
+      </div>
+
+      <!-- Settings Controls (content changes per tab) -->
+      <div class="settings-controls" id="settingsControls">
+        <!-- Font Size -->
+        <div class="setting-row">
+          <label class="setting-label">Font Size</label>
+          <div class="setting-input-group">
+            <input type="range" class="setting-range" id="settingFontSize" min="12" max="48" step="1" value="24">
+            <span class="setting-value" id="settingFontSizeVal">Default</span>
+          </div>
+        </div>
+
+        <!-- Font Color -->
+        <div class="setting-row">
+          <label class="setting-label">Font Color</label>
+          <div class="setting-input-group">
+            <input type="color" class="setting-color" id="settingFontColor" value="#ffffff">
+            <span class="setting-value" id="settingFontColorVal">#ffffff</span>
+          </div>
+        </div>
+
+        <!-- Background Color -->
+        <div class="setting-row">
+          <label class="setting-label">Background</label>
+          <div class="setting-input-group">
+            <input type="color" class="setting-color" id="settingBgColor" value="#000000">
+            <input type="range" class="setting-range setting-range-small" id="settingBgOpacity" min="0" max="100" step="5" value="0">
+            <span class="setting-value" id="settingBgVal">Transparent</span>
+          </div>
+        </div>
+
+        <!-- Reset -->
+        <div class="setting-row setting-row-actions">
+          <button class="settings-reset-btn" id="settingsResetBtn">↺ Reset to Default</button>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="settings-preview">
+        <span class="preview-label">Preview</span>
+        <div class="preview-box" id="settingsPreview">
+          <span>Sample subtitle text</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Search ─────────────────────────────────────────── -->
+    <div class="search-wrapper">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" id="searchInput" class="search-input"
+             placeholder="Search saved words…" autocomplete="off" spellcheck="false" />
+    </div>
+
+    <!-- ─── Word List ──────────────────────────────────────── -->
+    <div class="words-scroll" id="wordsContainer"></div>
+
+    <!-- ─── Empty State ────────────────────────────────────── -->
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <span class="empty-icon">📚</span>
+      <p class="empty-title">No saved words yet</p>
+      <p class="empty-hint">Click subtitle words on Hotstar, Netflix or Prime Video to save definitions here.</p>
+    </div>
+
+    <!-- ─── Footer ─────────────────────────────────────────── -->
+    <footer class="popup-footer">
+      <button class="clear-all-btn" id="clearAllBtn" title="Delete all saved words">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6"/>
+          <path d="M14 11v6"/>
+          <path d="M9 6V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>
+        </svg>
+        Clear All
+      </button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

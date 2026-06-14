@@ -1,0 +1,424 @@
+/*
+ * StreamDict — Content Script Styles
+ *
+ * All selectors are prefixed with #hd- or .hd- to guarantee zero
+ * collision with JioHotstar / Shaka Player styles.
+ *
+ * NOTE: `!important` is used sparingly on critical layout props
+ * to win against any page‑level resets.
+ */
+
+/* ═══════════════════════════════════════════════════════════════
+   HIDE ORIGINAL SUBTITLES (CSS only — DOM untouched)
+
+   We render our own clickable overlay lines on top.  The original
+   elements keep their dimensions so getBoundingClientRect() still
+   returns correct positions for per-cue alignment.
+
+   NOTE: JS-level inline style hiding is also applied in content.js
+   for platforms like Netflix where CSS alone is insufficient.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Native browser TextTrack / ::cue rendering ────────────── */
+/* Hides subtitles rendered via <video><track> native API */
+video::cue {
+  color: transparent !important;
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+/* ── Hotstar (Shaka Player) ─────────────────────────────────── */
+html:not(.hd-measure-mode) .shaka-text-container {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+html:not(.hd-measure-mode) .shaka-text-container * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* ── Netflix ────────────────────────────────────────────────── */
+/* ALWAYS hide Netflix subtitles — NO measure-mode gate.
+   Netflix's JS continuously resets inline styles, creating a race
+   condition if we only hide during non-measure mode.
+   During measurement, JS inline !important overrides these rules
+   (inline !important beats stylesheet !important in CSS cascade). */
+.player-timedtext,
+.player-timedtext *,
+.player-timedtext-text-container,
+.player-timedtext-text-container * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* ── Prime Video ────────────────────────────────────────────── */
+/* ALWAYS hide — same approach as Netflix to prevent compositor ghosting. */
+.atvwebplayersdk-captions-text,
+.atvwebplayersdk-captions-text *,
+.persistentPanel,
+.persistentPanel *,
+div[data-testid="subtitles-container"],
+div[data-testid="subtitles-container"] * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Hide the actual canvas that Netflix and Prime Video use to render subtitles */
+html:not(.hd-measure-mode) canvas.player-timedtext,
+html:not(.hd-measure-mode) .player-timedtext canvas,
+html:not(.hd-measure-mode) canvas[class*="timedtext"],
+html:not(.hd-measure-mode) canvas[class*="subtitle"],
+html:not(.hd-measure-mode) canvas[class*="caption"] {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   OVERLAY CONTAINER — lightweight grouping element
+
+   Does NOT block clicks (pointer-events: none).
+   Individual .hd-subtitle-line children opt IN to pointer events.
+   ═══════════════════════════════════════════════════════════════ */
+#hd-subtitle-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: visible !important;
+  display: none !important;
+  pointer-events: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  z-index: 2147483647 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SUBTITLE LINE — one per cue, individually positioned over
+   the corresponding Shaka cue element.
+   ═══════════════════════════════════════════════════════════════ */
+.hd-subtitle-line {
+  /* position / left / top / width / height set by JS per cue */
+  position: fixed !important;
+  pointer-events: auto !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 2147483647 !important;
+}
+
+/* Individual clickable word */
+.hd-word {
+  cursor: pointer !important;
+  position: relative;
+  border-radius: 3px;
+  padding: 0 1px;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hd-word:hover {
+  background: rgba(245, 158, 11, 0.35) !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25),
+              inset 0 0 8px rgba(245, 158, 11, 0.1);
+}
+
+.hd-word:active {
+  background: rgba(245, 158, 11, 0.5) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOOLTIP — definition popup
+   ═══════════════════════════════════════════════════════════════ */
+#hd-definition-tooltip {
+  position: fixed !important;
+  width: 320px !important;
+  display: block !important;
+  background: rgba(15, 15, 30, 0.96) !important;
+  backdrop-filter: blur(24px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 32px 64px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  color: #e2e2e2 !important;
+  z-index: 2147483647 !important;
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.12) transparent;
+}
+
+#hd-definition-tooltip::-webkit-scrollbar {
+  width: 5px;
+}
+#hd-definition-tooltip::-webkit-scrollbar-track {
+  background: transparent;
+}
+#hd-definition-tooltip::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 10px;
+}
+
+#hd-definition-tooltip.hd-tooltip-visible {
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+}
+
+/* ─── Header ─────────────────────────────────────────────────── */
+.hd-tooltip-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 16px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hd-tooltip-word {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  display: block;
+}
+
+.hd-tooltip-phonetic {
+  display: block;
+  font-size: 12px;
+  color: rgba(245, 158, 11, 0.85);
+  font-style: italic;
+  margin-top: 2px;
+  font-weight: 400;
+}
+
+.hd-tooltip-close {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: none !important;
+  color: #999 !important;
+  font-size: 18px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+  line-height: 1;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.hd-tooltip-close:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
+}
+
+/* ─── Body ───────────────────────────────────────────────────── */
+.hd-tooltip-body {
+  padding: 12px 16px 14px !important;
+  display: block !important;
+}
+
+#hd-definition-tooltip::-webkit-scrollbar {
+  display: block !important;
+  -webkit-appearance: none !important;
+  width: 8px !important;
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+#hd-definition-tooltip::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2) !important;
+  border-radius: 4px !important;
+}
+#hd-definition-tooltip::-webkit-scrollbar-thumb {
+  background-color: rgba(245, 158, 11, 0.8) !important;
+  border-radius: 4px !important;
+}
+#hd-definition-tooltip::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(245, 158, 11, 1) !important;
+}
+
+.hd-tooltip-pos {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(245, 158, 11, 0.9);
+  background: rgba(245, 158, 11, 0.1);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.hd-tooltip-def {
+  color: #d4d4d4;
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hd-tooltip-example {
+  color: #8b8b9e;
+  font-style: italic;
+  font-size: 12px;
+  margin: 6px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid rgba(245, 158, 11, 0.3);
+  line-height: 1.5;
+}
+
+/* ─── More Meanings ──────────────────────────────────────────── */
+.hd-tooltip-more {
+  margin-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 10px;
+}
+
+.hd-tooltip-more summary {
+  font-size: 12px;
+  color: rgba(245, 158, 11, 0.8);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  font-weight: 500;
+  padding: 4px 0;
+  transition: color 0.15s ease;
+}
+
+.hd-tooltip-more summary:hover {
+  color: #f59e0b;
+}
+
+.hd-tooltip-alt {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.05);
+}
+
+/* ─── Footer / Save Button ───────────────────────────────────── */
+.hd-tooltip-footer {
+  padding: 10px 16px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: block !important;
+  background: rgba(15, 15, 30, 0.96) !important;
+  border-bottom-left-radius: 16px !important;
+  border-bottom-right-radius: 16px !important;
+}
+
+.hd-tooltip-save {
+  width: 100% !important;
+  padding: 9px 16px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  transition: all 0.2s ease !important;
+  font-family: inherit !important;
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #000 !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25) !important;
+}
+
+.hd-tooltip-save:hover {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+.hd-tooltip-save:active {
+  transform: translateY(0);
+}
+
+.hd-tooltip-save.hd-saved {
+  background: rgba(34, 197, 94, 0.15) !important;
+  color: #22c55e !important;
+  cursor: default !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.hd-tooltip-save.hd-unsave {
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: #ef4444 !important;
+  box-shadow: none !important;
+}
+
+.hd-tooltip-save.hd-unsave:hover {
+  background: rgba(239, 68, 68, 0.25) !important;
+}
+
+.hd-tooltip-save:disabled {
+  cursor: default !important;
+  opacity: 0.9;
+}
+
+.hd-save-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* ─── Loading ────────────────────────────────────────────────── */
+.hd-tooltip-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  color: #8b8b9e;
+  font-size: 13px;
+}
+
+.hd-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #f59e0b;
+  border-radius: 50%;
+  animation: hd-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes hd-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Empty State ────────────────────────────────────────────── */
+.hd-tooltip-empty {
+  text-align: center;
+  padding: 12px 0 6px;
+  color: #6b6b80;
+}
+
+.hd-tooltip-empty-icon {
+  font-size: 28px;
+  display: block;
+  margin-bottom: 8px;
+  opacity: 0.7;
+}
+
+.hd-tooltip-empty p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
